@@ -194,3 +194,7 @@ cd app && DB_PATH=./dev.db python app.py   # http://localhost:8080
 ## Credits
 
 The concept, a cribbage game of cribbage games where each game won pegs a point on a match board, is Bill Williams's idea.
+
+## License
+
+[MIT](LICENSE)
