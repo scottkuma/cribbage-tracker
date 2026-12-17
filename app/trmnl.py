@@ -62,7 +62,10 @@ class TrmnlPusher:
 
     def start(self):
         with self._lock:
-            if not self.enabled or self._started:
+            if not self.enabled:
+                log.info("TRMNL_WEBHOOK_URL is not set - TRMNL pushes are off")
+                return
+            if self._started:
                 return
             self._started = True
         threading.Thread(target=self._run, name="trmnl-pusher", daemon=True).start()

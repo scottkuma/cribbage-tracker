@@ -5,6 +5,7 @@ Each cribbage game (always played to 121) pegs 1 point on the big board,
 First player to the match length (31, 61 or 121) wins the match.
 """
 import json
+import logging
 import os
 import sqlite3
 from datetime import date, datetime, timezone
@@ -23,6 +24,9 @@ SKUNK_LINE = 91       # game loser below this = skunk
 DOUBLE_SKUNK_LINE = 61  # game loser below this = double skunk
 MAX_NAME = 60
 MAX_NOTES = 500
+
+# Show INFO messages (TRMNL pushes and errors) in the container log.
+logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(name)s] %(levelname)s %(message)s")
 
 app = Flask(__name__, static_folder="static", static_url_path="/static")
 
