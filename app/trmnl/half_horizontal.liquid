@@ -1,0 +1,69 @@
+{% comment %} TRMNL Half Horizontal layout (for mashups). {% endcomment %}
+<style>
+  .crib { width: 100%; height: 100%; display: flex; flex-direction: column; color: #000; }
+  .crib-top { display: flex; align-items: center; justify-content: space-between; }
+  .crib-pl { width: 300px; }
+  .crib-pl.r { text-align: right; }
+  .crib-nm { font-size: 24px; font-weight: 700; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .crib-sc { font-size: 64px; font-weight: 800; line-height: 1; }
+  .crib-sub { font-size: 15px; }
+  .crib-mid { text-align: center; font-size: 15px; flex: 1; }
+  .crib-mid b { display: block; font-size: 30px; line-height: 1.1; }
+  .crib-board { margin: 10px 0 8px; }
+  .crib-leg { display: flex; align-items: center; margin-bottom: 7px; }
+  .crib-arrow { width: 26px; font-size: 16px; text-align: center; }
+  .crib-lanes { border: 2px solid #000; border-radius: 9px; padding: 1px 6px; }
+  .crib-row { display: flex; height: 18px; align-items: center; }
+  .crib-row.nums { height: 14px; font-size: 11px; }
+  .crib-row + .crib-row.p2 { border-top: 1px dashed #000; }
+  .h { width: 16px; height: 18px; position: relative; flex: none; }
+  .h::after { content: ""; position: absolute; left: 5px; top: 6px; width: 4px; height: 4px; border: 1px solid #000; border-radius: 50%; }
+  .h.t::after { background: #000; }
+  .h.bp::after { left: 2px; top: 3px; width: 8px; height: 8px; border: 2px solid #000; background: #fff; }
+  .h.fp::after { left: 1px; top: 2px; width: 14px; height: 14px; border: 0; background: #000; }
+  .n { width: 16px; flex: none; text-align: center; }
+  .g { width: 11px; flex: none; }
+  .crib-board.big .crib-row { height: 24px; }
+  .crib-board.big .crib-row.nums { height: 16px; font-size: 13px; }
+  .crib-board.big .h { width: 21px; height: 24px; }
+  .crib-board.big .h::after { left: 7px; top: 9px; width: 5px; height: 5px; }
+  .crib-board.big .h.bp::after { left: 4px; top: 6px; width: 10px; height: 10px; }
+  .crib-board.big .h.fp::after { left: 1px; top: 3px; width: 18px; height: 18px; }
+  .crib-board.big .n { width: 21px; }
+  .crib-board.big .g { width: 10px; }
+  .crib-recent { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 15px; }
+  .crib-recent .it { white-space: nowrap; }
+  .crib-tag { border: 1.5px solid #000; border-radius: 4px; padding: 0 4px; font-size: 12px; font-weight: 700; }
+  .crib-empty { margin: auto; text-align: center; font-size: 26px; }
+</style>
+<div class="layout">
+<div class="crib">
+{% if has_match %}
+<div class="crib-top" style="height:100%">
+  <div class="crib-pl">
+    <div class="crib-nm">{{ p1 }} &#9679;</div>
+    <div class="crib-sc">{{ s1 }}</div>
+    <div class="crib-sub">{% if winner == p1 %}Match winner{% else %}{{ togo1 }} to go{% endif %} &middot; {{ w1 }} wins</div>
+  </div>
+  <div class="crib-mid">
+    {% if winner != "" %}<b>{{ winner }} wins!</b>{% if match_skunk == "double" %}Double skunk{% elsif match_skunk == "single" %}Skunked{% else %}{{ games }} games{% endif %}
+    {% elsif lead > 0 %}<b>+{{ lead }}</b>{{ leader }} leads
+    {% else %}<b>Even</b>all square{% endif %}
+    {% if winner == "" %}<div>{{ games }} games played</div>{% endif %}
+    {% if streak != "" %}<div>{{ streak }}</div>{% endif %}
+  </div>
+  <div class="crib-pl r">
+    <div class="crib-nm">&#9675; {{ p2 }}</div>
+    <div class="crib-sc">{{ s2 }}</div>
+    <div class="crib-sub">{{ w2 }} wins &middot; {% if winner == p2 %}Match winner{% else %}{{ togo2 }} to go{% endif %}</div>
+  </div>
+</div>
+{% else %}
+<div class="crib-empty">No matches yet.<br>Start one in the web app.</div>
+{% endif %}
+</div>
+</div>
+<div class="title_bar">
+  <span class="title">{% if has_match %}{{ match }}{% else %}Cribbage{% endif %}</span>
+  <span class="instance">{% if target and target != 121 %}First to {{ target }} &middot; {% endif %}A Cribbage Game of Cribbage Games{% if updated %} &middot; {{ updated }}{% endif %}</span>
+</div>

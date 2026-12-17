@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A Cribbage Game of Cribbage Games</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23d9ac6e'/><circle cx='11' cy='16' r='5' fill='%23c62828'/><circle cx='21' cy='16' r='5' fill='%231e5fbf'/></svg>">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">
+      <span class="brand-mark">C</span>
+      <span><h1>A Cribbage Game of Cribbage Games</h1><small>Win pegs 1 · skunk 2 · double skunk 3 · matches to 31, 61 or 121</small></span>
+    </a>
+  </header>
+
+  <main>
+    <section class="panel">
+      <h2>Start a new match <span class="sub">Name and PIN are optional · a PIN locks scoring to people who know it</span></h2>
+      <form id="new-match" class="new-match" autocomplete="off">
+        <div class="field"><label for="p1">Player 1 (red pegs)</label><input id="p1" type="text" maxlength="60" required></div>
+        <div class="field"><label for="p2">Player 2 (blue pegs)</label><input id="p2" type="text" maxlength="60" required></div>
+        <div class="field"><label for="mname">Match name</label><input id="mname" type="text" maxlength="60" placeholder="e.g. Winter 2027 series"></div>
+        <div class="field"><label for="mlen">Match length</label>
+          <select id="mlen" title="Points needed to win the match. Each game is still played to 121.">
+            <option value="121" selected>121 (full)</option>
+            <option value="61">61</option>
+            <option value="31">31</option>
+          </select></div>
+        <div class="field"><label for="mpin">PIN <span class="opt">(optional)</span></label><input id="mpin" class="pin-input" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="new-password" placeholder="4 digits" title="4 digits. If set, the PIN is needed to record or change games."></div>
+        <button class="btn peg-it" type="submit">Create match</button>
+      </form>
+      <div class="error" id="new-error"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Matches <span class="sub" id="match-count"></span></h2>
+      <div id="matches" class="match-list"></div>
+    </section>
+    <p class="footer-note">Scores are stored on this server.</p>
+  </main>
+
+  <script src="/static/common.js"></script>
+  <script>
+    const list = document.getElementById("matches");
+
+    function card(m) {
+      const st = matchStatus(m);
+      const row = (n) => [
+        h("div", { class: "mini-row" },
+          h("div", { class: "name" }, h("span", {}, h("span", { class: `dot p${n}` }), m[`player${n}`]), h("span", {}, m[`score${n}`])),
+          h("div", { class: `bar p${n}` }, h("span", { style: `width:${(m[`score${n}`] / m.target) * 100}%` }))),
+      ];
+      return h("a", { class: "match-card", href: `/match/${m.id}` },
+        h("h3", {}, m.name, m.locked ? h("span", { class: "lock", title: "PIN required to record games" }, " 🔒") : null),
+        h("div", { class: `status${st.done ? " done" : ""}` }, m.target !== 121 ? `To ${m.target} · ` : "", st.text),
+        h("div", { class: "mini" }, row(1), row(2)));
+    }
+
+    async function load() {
+      const matches = await api("/api/matches");
+      document.getElementById("match-count").textContent =
+        matches.length ? `${matches.length} total` : "";
+      list.replaceChildren(...(matches.length ? matches.map(card)
+        : [h("div", { class: "empty" }, "No matches yet. Start one above.")]));
+    }
+
+    document.getElementById("new-match").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const err = document.getElementById("new-error");
+      err.textContent = "";
+      try {
+        const pin = document.getElementById("mpin").value.trim();
+        if (pin && !/^\d{4}$/.test(pin)) { err.textContent = "The PIN must be exactly 4 digits."; return; }
+        const m = await api("/api/matches", { method: "POST", body: {
+          player1: document.getElementById("p1").value,
+          player2: document.getElementById("p2").value,
+          name: document.getElementById("mname").value,
+          pin,
+          target: Number(document.getElementById("mlen").value),
+        }});
+        if (pin) sessionStorage.setItem(`pin:${m.id}`, pin);   // creator doesn't have to retype it
+        location.href = `/match/${m.id}`;
+      } catch (ex) { err.textContent = ex.message; }
+    });
+
+    load().catch((ex) => list.replaceChildren(h("div", { class: "empty" }, ex.message)));
+  </script>
+</body>
+</html>

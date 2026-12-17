@@ -1,0 +1,17 @@
+services:
+  cribbage:
+    image: ghcr.io/scottkuma/cribbage-tracker:latest
+    # To build from this source folder instead of pulling, comment out `image` and uncomment:
+    # build: .
+    container_name: cribbage
+    ports:
+      - "8121:8080"            # http://<server>:8121
+    volumes:
+      # Database and pins.csv. On Unraid use /mnt/user/appdata/cribbage:/data
+      - ./data:/data
+    environment:
+      - TZ=America/New_York
+      # Optional: push the score to a TRMNL e-ink display (see README)
+      # - TRMNL_WEBHOOK_URL=https://trmnl.com/api/custom_plugins/<your-plugin-uuid>
+      # - TRMNL_MIN_INTERVAL=300
+    restart: unless-stopped

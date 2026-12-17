@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>cribbage-tracker</Name>
+  <Repository>ghcr.io/scottkuma/cribbage-tracker:latest</Repository>
+  <Registry>https://github.com/scottkuma/cribbage-tracker/pkgs/container/cribbage-tracker</Registry>
+  <Support>https://github.com/scottkuma/cribbage-tracker/issues</Support>
+  <Project>https://github.com/scottkuma/cribbage-tracker</Project>
+  <TemplateURL>https://raw.githubusercontent.com/scottkuma/cribbage-tracker/main/unraid-template.xml</TemplateURL>
+  <Network>bridge</Network>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Overview>A Cribbage Game of Cribbage Games: track long-running cribbage matches on a graphical cribbage board. Each game won pegs 1 point (2 for a skunk, 3 for a double skunk); first to 121 (or 61 or 31) wins the match.</Overview>
+  <Category>Tools:</Category>
+  <WebUI>http://[IP]:[PORT:8080]/</WebUI>
+  <Config Name="Web UI Port" Target="8080" Default="8121" Mode="tcp" Description="Port for the web interface" Type="Port" Display="always" Required="true" Mask="false">8121</Config>
+  <Config Name="Data" Target="/data" Default="/mnt/user/appdata/cribbage" Mode="rw" Description="Where the SQLite database and pins.csv (match PINs, editable) are stored" Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/cribbage</Config>
+  <Config Name="TRMNL Webhook URL" Target="TRMNL_WEBHOOK_URL" Default="" Mode="" Description="Optional. Webhook URL (or plugin UUID) of a TRMNL Private Plugin using the Webhook strategy. Leave blank to disable." Type="Variable" Display="always" Required="false" Mask="false"></Config>
+  <Config Name="TRMNL Min Interval" Target="TRMNL_MIN_INTERVAL" Default="300" Mode="" Description="Seconds between TRMNL pushes. 300 matches the standard 12/hour limit; 120 for TRMNL+ (30/hour)." Type="Variable" Display="advanced" Required="false" Mask="false">300</Config>
+  <Config Name="TZ" Target="TZ" Default="America/New_York" Mode="" Description="Time zone (used for default game dates)" Type="Variable" Display="advanced" Required="false" Mask="false">America/New_York</Config>
+</Container>
