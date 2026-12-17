@@ -2,7 +2,7 @@
 
 Track long-running cribbage matches on a real-looking cribbage board.
 
-The idea of a cribbage game of cribbage games comes from **Bill Williams**.
+The concept of "A Cribbage Game of Cribbage Games" comes from **Bill Williams**. The cribbage-board scoreboard was designed by **Scott Pettigrew**.
 
 - Each cribbage game won pegs **1 point** on the big board. A **skunk** (loser under 91) pegs **2**; a **double skunk** (loser under 61) pegs **3**.
 - Pick a match length when you create a match: **121** (full), **61** or **31**. Every cribbage game is
@@ -193,7 +193,8 @@ cd app && DB_PATH=./dev.db python app.py   # http://localhost:8080
 
 ## Credits
 
-The concept, a cribbage game of cribbage games where each game won pegs a point on a match board, is Bill Williams's idea.
+- **Concept:** Bill Williams came up with "A Cribbage Game of Cribbage Games", where each game won pegs a point toward a match.
+- **Scoreboard:** Scott Pettigrew designed the cribbage-board scoreboard that tracks each match.
 
 ## License
 
