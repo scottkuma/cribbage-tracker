@@ -2,6 +2,8 @@
 
 Track long-running cribbage matches on a real-looking cribbage board.
 
+The idea of a cribbage game of cribbage games comes from **Bill Williams**.
+
 - Each cribbage game won pegs **1 point** on the big board. A **skunk** (loser under 91) pegs **2**; a **double skunk** (loser under 61) pegs **3**.
 - Pick a match length when you create a match: **121** (full), **61** or **31**. Every cribbage game is
   still played to 121 and scores the same 1 / 2 / 3; only the number of points needed to win the match
@@ -188,3 +190,7 @@ pip install -r requirements.txt
 cd app && DB_PATH=./dev.db python app.py   # http://localhost:8080
 # with TRMNL: add TRMNL_WEBHOOK_URL=... in front
 ```
+
+## Credits
+
+The concept, a cribbage game of cribbage games where each game won pegs a point on a match board, is Bill Williams's idea.
