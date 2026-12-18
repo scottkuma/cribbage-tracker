@@ -250,3 +250,21 @@ dialog .actions { display: flex; justify-content: space-between; gap: 10px; marg
 #pin-dialog .pin-input { font-size: 28px; text-align: center; letter-spacing: .5em; }
 .check { display: flex; gap: 8px; align-items: center; font-size: 14px; color: var(--muted); margin-top: 4px; }
 .pin-input::placeholder { letter-spacing: 0; font-size: 14px; }
+
+/* ---------- rules page ---------- */
+.footer-note a { color: #e0c9a3; }
+.rules .panel ol, .rules .panel ul { margin: 0; padding-left: 22px; line-height: 1.6; }
+.rules .panel li { margin-bottom: 6px; }
+.rules .panel p { line-height: 1.6; margin: 10px 0 0; }
+.rules .muted { color: var(--muted); font-size: 14px; }
+.rules a { color: var(--accent); }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: #fffdf8; }
+.rules-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.rules-table th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); background: #f3ead9; padding: 10px 12px; }
+.rules-table td { padding: 9px 12px; border-top: 1px solid #efe5d2; vertical-align: middle; }
+.rules-table td:nth-child(2) { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rules-table.hands td:first-child, .rules-table.hands td:nth-child(2) { white-space: nowrap; }
+.rules-table .pts { font: 700 20px var(--serif, Georgia, serif); text-align: center; }
+.c { display: inline-block; min-width: 38px; margin-right: 4px; padding: 3px 6px; text-align: center;
+     border: 1px solid #d8c8ac; border-radius: 6px; background: #fff; font-weight: 700; color: #1d1a17; }
+.c.r { color: #b3261e; }

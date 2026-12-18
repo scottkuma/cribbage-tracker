@@ -403,6 +403,11 @@ def match_page(match_id):
     return send_from_directory(app.static_folder, "match.html")
 
 
+@app.get("/rules")
+def rules_page():
+    return send_from_directory(app.static_folder, "rules.html")
+
+
 @app.get("/healthz")
 def healthz():
     db().execute("SELECT 1")

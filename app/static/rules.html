@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cribbage Rules · A Cribbage Game of Cribbage Games</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23d9ac6e'/><circle cx='11' cy='16' r='5' fill='%23c62828'/><circle cx='21' cy='16' r='5' fill='%231e5fbf'/></svg>">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">
+      <span class="brand-mark">C</span>
+      <span><h1>A Cribbage Game of Cribbage Games</h1><small>Cribbage rules · quick reference</small></span>
+    </a>
+    <nav class="switcher"><a href="/">All matches</a></nav>
+  </header>
+
+  <main class="rules">
+    <section class="panel">
+      <h2>How a game goes <span class="sub">Two players · games to 121</span></h2>
+      <ol>
+        <li><strong>Deal.</strong> Cut for first deal; low card deals. The dealer gives each player six cards.</li>
+        <li><strong>Crib.</strong> Each player lays away two cards face down. These four cards are the <em>crib</em>, an extra hand that scores for the dealer.</li>
+        <li><strong>Starter.</strong> The non-dealer cuts the deck and the dealer turns up the top card. If it is a jack, the dealer pegs 2 (<em>his heels</em>).</li>
+        <li><strong>The play.</strong> Starting with the non-dealer, players take turns laying a card face up and calling the running total, which may not go past 31. Points are pegged as they happen (see <a href="#pegging">Pegging</a>). When a player can't lay a card without passing 31, they say "Go"; the other player keeps playing if they can. The count then starts again from zero.</li>
+        <li><strong>The show.</strong> Each hand is counted together with the starter card: the non-dealer first, then the dealer, then the dealer's crib.</li>
+        <li><strong>Next deal.</strong> The deal passes to the other player. The first to reach 121 wins, even in the middle of a hand, so counting order matters near the end.</li>
+      </ol>
+      <p class="muted">Face cards count 10, aces count 1. Runs go by rank, so J-Q-K is a run, but Q-K-A is not.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Counting a hand <span class="sub">Your four cards plus the starter</span></h2>
+      <div class="table-wrap">
+        <table class="rules-table">
+          <thead><tr><th>Combination</th><th>Points</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td>Fifteen</td><td>2</td><td>Each different set of cards that adds to 15</td></tr>
+            <tr><td>Pair</td><td>2</td><td>Two cards of the same rank</td></tr>
+            <tr><td>Three of a kind (pair royal)</td><td>6</td><td>Three pairs</td></tr>
+            <tr><td>Four of a kind (double pair royal)</td><td>12</td><td>Six pairs</td></tr>
+            <tr><td>Run</td><td>1 per card</td><td>Three or more cards in sequence; each different run counts</td></tr>
+            <tr><td>Double run of three</td><td>8</td><td>e.g. 3-3-4-5: two runs of 3 plus a pair</td></tr>
+            <tr><td>Double run of four</td><td>10</td><td>e.g. 3-3-4-5-6: two runs of 4 plus a pair</td></tr>
+            <tr><td>Triple run</td><td>15</td><td>e.g. 3-3-3-4-5: three runs of 3 plus a pair royal</td></tr>
+            <tr><td>Double double run</td><td>16</td><td>e.g. 3-3-4-4-5: four runs of 3 plus two pairs</td></tr>
+            <tr><td>Flush, four cards</td><td>4</td><td>All four hand cards one suit (not allowed in the crib)</td></tr>
+            <tr><td>Flush, five cards</td><td>5</td><td>Hand or crib, with the starter matching</td></tr>
+            <tr><td>Nobs</td><td>1</td><td>The jack of the starter's suit in your hand or crib</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" id="pegging">
+      <h2>Pegging during the play</h2>
+      <div class="table-wrap">
+        <table class="rules-table">
+          <thead><tr><th>When</th><th>Points</th></tr></thead>
+          <tbody>
+            <tr><td>Count reaches exactly 15</td><td>2</td></tr>
+            <tr><td>Count reaches exactly 31</td><td>2</td></tr>
+            <tr><td>Last card before a "Go" (count under 31)</td><td>1</td></tr>
+            <tr><td>Last card of the play (count under 31)</td><td>1</td></tr>
+            <tr><td>Pair with the card just played</td><td>2</td></tr>
+            <tr><td>Three of a kind in a row</td><td>6</td></tr>
+            <tr><td>Four of a kind in a row</td><td>12</td></tr>
+            <tr><td>Run of three or more among the last cards played, in any order</td><td>1 per card</td></tr>
+            <tr><td>Starter is a jack (his heels, dealer only)</td><td>2</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Example hands <span class="sub">Four cards in hand + the starter</span></h2>
+      <div class="table-wrap">
+        <table class="rules-table hands">
+          <thead><tr><th>Hand</th><th>Starter</th><th>Points</th><th>How it counts</th></tr></thead>
+          <tbody>
+            <tr><td><span class="c r">5♥</span><span class="c r">5♦</span><span class="c">5♣</span><span class="c">J♠</span></td><td><span class="c">5♠</span></td><td class="pts">29</td><td>The best possible hand. Fifteens 16, four of a kind 12, nobs 1</td></tr>
+            <tr><td><span class="c r">5♥</span><span class="c r">5♦</span><span class="c">5♣</span><span class="c">5♠</span></td><td><span class="c r">J♦</span></td><td class="pts">28</td><td>Fifteens 16, four of a kind 12</td></tr>
+            <tr><td><span class="c r">3♥</span><span class="c r">3♦</span><span class="c">3♣</span><span class="c">3♠</span></td><td><span class="c r">9♥</span></td><td class="pts">24</td><td>Fifteens 12, four of a kind 12</td></tr>
+            <tr><td><span class="c r">4♥</span><span class="c r">4♦</span><span class="c">5♣</span><span class="c">6♠</span></td><td><span class="c r">6♥</span></td><td class="pts">24</td><td>Fifteens 8, double double run 16</td></tr>
+            <tr><td><span class="c r">7♥</span><span class="c r">7♦</span><span class="c">8♣</span><span class="c">8♠</span></td><td><span class="c r">9♥</span></td><td class="pts">24</td><td>Fifteens 8, double double run 16</td></tr>
+            <tr><td><span class="c r">5♥</span><span class="c r">J♦</span><span class="c">Q♣</span><span class="c">K♠</span></td><td><span class="c">5♣</span></td><td class="pts">17</td><td>Fifteens 12, pair 2, run 3</td></tr>
+            <tr><td><span class="c r">6♥</span><span class="c r">6♦</span><span class="c">7♣</span><span class="c">8♠</span></td><td><span class="c r">9♥</span></td><td class="pts">16</td><td>Fifteens 6, double run of four 10</td></tr>
+            <tr><td><span class="c r">A♥</span><span class="c r">2♦</span><span class="c">3♣</span><span class="c">4♠</span></td><td><span class="c r">5♥</span></td><td class="pts">7</td><td>Fifteen 2, run of five 5</td></tr>
+            <tr><td><span class="c r">2♥</span><span class="c">3♣</span><span class="c">4♣</span><span class="c">K♠</span></td><td><span class="c r">Q♥</span></td><td class="pts">7</td><td>Fifteens 4, run 3</td></tr>
+            <tr><td><span class="c r">7♥</span><span class="c r">8♥</span><span class="c r">9♦</span><span class="c">J♣</span></td><td><span class="c">K♣</span></td><td class="pts">6</td><td>Fifteen 2, run 3, nobs 1</td></tr>
+            <tr><td><span class="c r">2♥</span><span class="c r">4♥</span><span class="c r">6♥</span><span class="c r">8♥</span></td><td><span class="c r">10♥</span></td><td class="pts">5</td><td>Five-card flush 5</td></tr>
+            <tr><td><span class="c r">2♥</span><span class="c r">4♦</span><span class="c">6♣</span><span class="c">8♠</span></td><td><span class="c">10♠</span></td><td class="pts">0</td><td>Nothing. Players call a zero hand "19", a score no hand can make</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted">No hand can score 19, 25, 26 or 27.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Skunks <span class="sub">How this tracker scores each game</span></h2>
+      <p>A game won pegs 1 point on the match board. If the loser finished the game under 91, it's a <strong>skunk</strong> and pegs 2. Under 61 is a <strong>double skunk</strong> and pegs 3. These lines are for the 121-point game itself, whatever the match length.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Full rules</h2>
+      <ul>
+        <li><a href="https://www.cribbage.org/NewSite/rules/" target="_blank" rel="noopener">American Cribbage Congress rules</a>: the official tournament rules</li>
+        <li><a href="https://bicyclecards.com/how-to-play/cribbage" target="_blank" rel="noopener">Bicycle Cards: how to play cribbage</a></li>
+        <li><a href="https://www.pagat.com/adders/crib6.html" target="_blank" rel="noopener">Pagat: six-card cribbage</a>, with variations</li>
+      </ul>
+    </section>
+
+    <p class="footer-note"><a href="/">← Back to all matches</a></p>
+  </main>
+</body>
+</html>
