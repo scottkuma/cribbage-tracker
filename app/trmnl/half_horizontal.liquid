@@ -1,61 +1,64 @@
-{% comment %} TRMNL Half Horizontal layout (for mashups). {% endcomment %}
+{% comment %} TRMNL Half Horizontal layout (for mashups). Generated. {% endcomment %}
 <style>
-  .crib { width: 100%; height: 100%; display: flex; flex-direction: column; color: #000; }
-  .crib-top { display: flex; align-items: center; justify-content: space-between; }
-  .crib-pl { width: 300px; }
-  .crib-pl.r { text-align: right; }
-  .crib-nm { font-size: 24px; font-weight: 700; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .crib-sc { font-size: 64px; font-weight: 800; line-height: 1; }
-  .crib-sub { font-size: 15px; }
-  .crib-mid { text-align: center; font-size: 15px; flex: 1; }
-  .crib-mid b { display: block; font-size: 30px; line-height: 1.1; }
-  .crib-board { margin: 10px 0 8px; }
-  .crib-leg { display: flex; align-items: center; margin-bottom: 7px; }
-  .crib-arrow { width: 26px; font-size: 16px; text-align: center; }
-  .crib-lanes { border: 2px solid #000; border-radius: 9px; padding: 1px 6px; }
-  .crib-row { display: flex; height: 18px; align-items: center; }
-  .crib-row.nums { height: 14px; font-size: 11px; }
-  .crib-row + .crib-row.p2 { border-top: 1px dashed #000; }
-  .h { width: 16px; height: 18px; position: relative; flex: none; }
-  .h::after { content: ""; position: absolute; left: 5px; top: 6px; width: 4px; height: 4px; border: 1px solid #000; border-radius: 50%; }
-  .h.t::after { background: #000; }
-  .h.bp::after { left: 2px; top: 3px; width: 8px; height: 8px; border: 2px solid #000; background: #fff; }
-  .h.fp::after { left: 1px; top: 2px; width: 14px; height: 14px; border: 0; background: #000; }
-  .n { width: 16px; flex: none; text-align: center; }
-  .g { width: 11px; flex: none; }
-  .crib-board.big .crib-row { height: 24px; }
-  .crib-board.big .crib-row.nums { height: 16px; font-size: 13px; }
-  .crib-board.big .h { width: 21px; height: 24px; }
-  .crib-board.big .h::after { left: 7px; top: 9px; width: 5px; height: 5px; }
-  .crib-board.big .h.bp::after { left: 4px; top: 6px; width: 10px; height: 10px; }
-  .crib-board.big .h.fp::after { left: 1px; top: 3px; width: 18px; height: 18px; }
-  .crib-board.big .n { width: 21px; }
-  .crib-board.big .g { width: 10px; }
-  .crib-recent { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 15px; }
-  .crib-recent .it { white-space: nowrap; }
-  .crib-tag { border: 1.5px solid #000; border-radius: 4px; padding: 0 4px; font-size: 12px; font-weight: 700; }
+  .crib { width: 100%; height: 100%; display: flex; flex-direction: column; color: #000; gap: 6px; }
+  .crib-svg { display: block; width: 100%; height: auto; flex: none; }
+  .crib-svg text { font-family: inherit; fill: #000; }
+  /* 50% checkerboard dither, one screen pixel per dot. */
+  .crib-dither { background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2' height='2'%3E%3Crect width='1' height='1'/%3E%3Crect x='1' y='1' width='1' height='1'/%3E%3C/svg%3E") 0 0 / 2px 2px repeat; image-rendering: pixelated; }
+  .crib-cards { display: flex; align-items: stretch; gap: 8px; flex: none; }
+  .crib-card { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; border: 2px solid #000; border-radius: 10px; padding: 5px 8px; }
+  .crib-card.r { flex-direction: row-reverse; text-align: right; }
+  .crib-card.lead { border-width: 4px; padding: 3px 6px; }
+  .crib-sc { font-size: 44px; font-weight: 800; line-height: 1; background: #fff; border-radius: 8px; padding: 2px 6px; flex: none; }
+  .crib-info { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+  .crib-card.r .crib-info { align-items: flex-end; }
+  .crib-info span { background: #fff; border-radius: 4px; padding: 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .crib-nm { font-size: 19px; font-weight: 700; line-height: 1.15; }
+  .crib-nm small { font-size: 13px; font-weight: 400; }
+  .crib-ln { font-size: 12.5px; line-height: 1.25; }
+  .crib-vs { width: 92px; flex: none; text-align: center; font-size: 13px; line-height: 1.2; display: flex; flex-direction: column; justify-content: center; }
+  .crib-vs b { font-size: 26px; line-height: 1.1; }
+  .crib-hist { flex: 1; min-height: 0; overflow: hidden; border: 2px solid #000; border-radius: 10px; padding: 5px 10px; }
+  .crib-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 3px; font-size: 13px; }
+  .crib-chip { border: 1.5px solid #000; border-radius: 6px; padding: 0 6px; white-space: nowrap; }
+  .crib-chip b { font-size: 15px; }
+  .crib-chip.inv { background: #000; color: #fff; }
+  .crib-hist table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .crib-hist td { padding: 0 4px; border-top: 1px solid #000; white-space: nowrap; height: 19px; }
+  .crib-hist td.w { width: 40%; overflow: hidden; text-overflow: ellipsis; max-width: 0; }
+  .crib-hist .num { width: 40px; }
+  .crib-hist .rt { text-align: right; }
+  .crib-dot { display: inline-block; width: 10px; height: 10px; border: 2px solid #000; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+  .crib-dot.p1 { background: #000; }
+  .crib-tag { border: 1.5px solid #000; border-radius: 4px; padding: 0 4px; font-size: 11px; font-weight: 700; margin-left: 5px; }
+  .crib-tag.dbl { background: #000; color: #fff; }
+  .crib-none { font-size: 15px; padding: 6px 0; }
   .crib-empty { margin: auto; text-align: center; font-size: 26px; }
 </style>
 <div class="layout">
-<div class="crib">
+<div class="crib" style="justify-content:center">
 {% if has_match %}
-<div class="crib-top" style="height:100%">
-  <div class="crib-pl">
-    <div class="crib-nm">{{ p1 }} &#9679;</div>
+<div class="crib-cards">
+  <div class="crib-card crib-dither{% if s1 > s2 %} lead{% endif %}">
     <div class="crib-sc">{{ s1 }}</div>
-    <div class="crib-sub">{% if winner == p1 %}Match winner{% else %}{{ togo1 }} to go{% endif %} &middot; {{ w1 }} wins</div>
+    <div class="crib-info"><span class="crib-nm">{{ p1 }} <small>&middot; {{ go1 }}</small></span><span class="crib-ln">{{ l1a }}</span>{% if l1b != "" %}<span class="crib-ln">{{ l1b }}</span>{% endif %}</div>
   </div>
-  <div class="crib-mid">
-    {% if winner != "" %}<b>{{ winner }} wins!</b>{% if match_skunk == "double" %}Double skunk{% elsif match_skunk == "single" %}Skunked{% else %}{{ games }} games{% endif %}
+  <div class="crib-vs">
+    {% if winner != "" %}<b>{{ winner }}</b>wins the match{% if match_skunk == "double" %}<br>double skunk{% elsif match_skunk == "single" %}<br>skunked{% endif %}
     {% elsif lead > 0 %}<b>+{{ lead }}</b>{{ leader }} leads
     {% else %}<b>Even</b>all square{% endif %}
-    {% if winner == "" %}<div>{{ games }} games played</div>{% endif %}
-    {% if streak != "" %}<div>{{ streak }}</div>{% endif %}
   </div>
-  <div class="crib-pl r">
-    <div class="crib-nm">&#9675; {{ p2 }}</div>
+  <div class="crib-card r{% if s2 > s1 %} lead{% endif %}">
     <div class="crib-sc">{{ s2 }}</div>
-    <div class="crib-sub">{{ w2 }} wins &middot; {% if winner == p2 %}Match winner{% else %}{{ togo2 }} to go{% endif %}</div>
+    <div class="crib-info"><span class="crib-nm"><small>{{ go2 }} &middot;</small> {{ p2 }}</span><span class="crib-ln">{{ l2a }}</span>{% if l2b != "" %}<span class="crib-ln">{{ l2b }}</span>{% endif %}</div>
+  </div>
+</div>
+<div style="margin-top:4px"><div class="crib-chips">
+    <span class="crib-chip"><b>{{ games }}</b> games played</span>
+    {% if streak != "" %}<span class="crib-chip inv">{{ streak }}</span>{% endif %}
+    {% if skunks > 0 %}<span class="crib-chip"><b>{{ skunks }}</b> skunk{% if skunks != 1 %}s{% endif %}</span>{% endif %}
+    {% if doubles > 0 %}<span class="crib-chip"><b>{{ doubles }}</b> double skunk{% if doubles != 1 %}s{% endif %}</span>{% endif %}
+    {% if margin != "" %}<span class="crib-chip"><b>{{ margin }}</b> avg margin of victory</span>{% endif %}
   </div>
 </div>
 {% else %}

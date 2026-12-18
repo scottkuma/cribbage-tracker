@@ -107,12 +107,28 @@ function renderCards(m) {
           m.winner === n ? "Match winner!" : `${toGo} to go`,
           ` · ${m[`wins${n}`]} win${m[`wins${n}`] === 1 ? "" : "s"}`,
           m[`skunks${n}`] ? ` · ${m[`skunks${n}`]} skunk${m[`skunks${n}`] === 1 ? "" : "s"}` : "",
-          m[`doubles${n}`] ? ` · ${m[`doubles${n}`]} double${m[`doubles${n}`] === 1 ? "" : "s"}` : "")));
+          m[`doubles${n}`] ? ` · ${m[`doubles${n}`]} double${m[`doubles${n}`] === 1 ? "" : "s"}` : ""),
+        statLine(m, n)));
   }
   const diff = Math.abs(m.score1 - m.score2);
   $("versus").replaceChildren(
     h("strong", {}, diff === 0 ? "Even" : `+${diff}`),
     diff === 0 ? "all square" : `${m[`player${m.score1 > m.score2 ? 1 : 2}`]} leads`);
+}
+
+// "Spread +142 · avg win by 25 · best run 6", leaving out what there isn't data for.
+function statLine(m, n) {
+  const st = m.stats || {};
+  const parts = [];
+  const sp = st[`spread${n}`];
+  if (sp != null) parts.push(`spread ${sp > 0 ? "+" : sp < 0 ? "\u2212" : ""}${Math.abs(sp)}`);
+  if (st[`margin${n}`] != null) parts.push(`avg win by ${Math.round(st[`margin${n}`])}`);
+  if (st[`best${n}`] > 1) parts.push(`best run ${st[`best${n}`]}`);
+  if (!parts.length) return null;
+  const line = parts.join(" · ");
+  return h("div", { class: "meta stat-line",
+    title: `Spread: 121 minus the loser's score, plus when you win and minus when you lose (tournament scorecard style). Uses games with a loser's score: ${st.scored_games} so far.` },
+    line[0].toUpperCase() + line.slice(1));
 }
 
 function renderBanner(m) {
@@ -145,6 +161,10 @@ function renderStats(m) {
   if (totalSkunks) items.push(h("div", { class: "stat" }, h("strong", {}, totalSkunks), `skunk${totalSkunks === 1 ? "" : "s"}`));
   const totalDoubles = m.doubles1 + m.doubles2;
   if (totalDoubles) items.push(h("div", { class: "stat" }, h("strong", {}, totalDoubles), `double skunk${totalDoubles === 1 ? "" : "s"}`));
+  if (m.stats && m.stats.margin != null) {
+    items.push(h("div", { class: "stat", title: `Average of 121 minus the loser's score, over ${m.stats.scored_games} games` },
+      h("strong", {}, Math.round(m.stats.margin)), "avg margin of victory"));
+  }
   $("stats").replaceChildren(...items);
 }
 

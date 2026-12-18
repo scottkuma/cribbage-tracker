@@ -12,6 +12,7 @@ from datetime import date, datetime, timezone
 
 from flask import Flask, Response, abort, g, jsonify, request, send_from_directory
 
+import boardgeo
 import pins
 import trmnl
 
@@ -22,6 +23,7 @@ TARGET = 121          # default match length; also the length of every cribbage 
 MATCH_LENGTHS = (31, 61, 121)
 SKUNK_LINE = 91       # game loser below this = skunk
 DOUBLE_SKUNK_LINE = 61  # game loser below this = double skunk
+MIN_STAT_GAMES = 3    # games with a loser's score needed before showing averages
 MAX_NAME = 60
 MAX_NOTES = 500
 
@@ -232,6 +234,31 @@ def summarize(match, games, locked=False):
             n += 1
         streak = {"player": last, "count": n}
 
+    # Best winning streak per player.
+    best = {1: 0, 2: 0}
+    run_player, run = None, 0
+    for gm in out:
+        run = run + 1 if gm["winner"] == run_player else 1
+        run_player = gm["winner"]
+        best[run_player] = max(best[run_player], run)
+
+    # Tournament-style spread (American Cribbage Congress scorecards): each game's
+    # spread is 121 minus the loser's score, plus for the winner and minus for the
+    # loser. Only games with a loser's score count, and nothing shows until there
+    # are MIN_STAT_GAMES of them.
+    scored = [gm for gm in out if gm["loser_score"] is not None]
+    enough = len(scored) >= MIN_STAT_GAMES
+    stats = {"scored_games": len(scored), "min_games": MIN_STAT_GAMES, "margin": None}
+    if enough:
+        stats["margin"] = round(sum(TARGET - gm["loser_score"] for gm in scored) / len(scored), 1)
+    for p in (1, 2):
+        plus = [TARGET - gm["loser_score"] for gm in scored if gm["winner"] == p]
+        minus = [TARGET - gm["loser_score"] for gm in scored if gm["winner"] != p]
+        stats[f"best{p}"] = best[p]
+        stats[f"spread{p}"] = sum(plus) - sum(minus) if enough else None
+        stats[f"plus{p}"] = sum(plus) if enough else None
+        stats[f"margin{p}"] = round(sum(plus) / len(plus), 1) if enough and plus else None
+
     match_skunk = None
     if winner:
         loser_score = score[3 - winner]
@@ -262,6 +289,7 @@ def summarize(match, games, locked=False):
         "winner": winner,
         "match_skunk": match_skunk,
         "streak": streak,
+        "stats": stats,
         "games": out,
     }
 
@@ -333,40 +361,68 @@ def trmnl_payload(conn):
     ).fetchall()
     m = summarize(match, games)
 
-    def back(pegs):
-        return pegs[-2] if len(pegs) > 1 else 0
-
     names = {1: m["player1"], 2: m["player2"]}
+    st = m["stats"]
     diff = m["score1"] - m["score2"]
     streak = ""
     if m["streak"] and m["streak"]["count"] > 1:
         streak = f"{m['streak']['count']} in a row for {names[m['streak']['player']]}"
+
+    def plural(n, word):
+        return f"{n} {word}{'' if n == 1 else 's'}"
+
+    def line1(p):
+        parts = [plural(m[f"wins{p}"], "win")]
+        if m[f"skunks{p}"]:
+            parts.append(plural(m[f"skunks{p}"], "skunk"))
+        if m[f"doubles{p}"]:
+            parts.append(plural(m[f"doubles{p}"], "double"))
+        return " · ".join(parts)
+
+    def line2(p):
+        parts = []
+        if st[f"spread{p}"] is not None:
+            parts.append(f"Spread {st[f'spread{p}']:+d}".replace("-", "\u2212"))
+        if st[f"margin{p}"] is not None:
+            parts.append(f"avg win {round(st[f'margin{p}'])}")
+        if st[f"best{p}"] > 1:
+            parts.append(f"best run {st[f'best{p}']}")
+        text = " · ".join(parts)
+        return text[:1].upper() + text[1:]
+
     recent = [{
         "n": gm["number"],
+        "p": gm["winner"],
         "who": names[gm["winner"]],
         "pts": gm["points"],
         "tag": SKUNK_TAGS[gm["skunk"]],
         "date": short_date(gm["played_on"]),
+        "ls": "" if gm["loser_score"] is None else gm["loser_score"],
         "run": f"{gm['score1']}-{gm['score2']}",
-    } for gm in reversed(m["games"][-5:])]
+    } for gm in reversed(m["games"][-10:])]
 
     payload = {
         "has_match": True,
         "match": m["name"],
         "p1": names[1], "p2": names[2],
         "s1": m["score1"], "s2": m["score2"],
-        "b1": back(m["pegs1"]), "b2": back(m["pegs2"]),
         "target": m["target"],
-        "togo1": m["target"] - m["score1"], "togo2": m["target"] - m["score2"],
-        "w1": m["wins1"], "w2": m["wins2"],
+        "go1": "match winner" if m["winner"] == 1 else f"{m['target'] - m['score1']} to go",
+        "go2": "match winner" if m["winner"] == 2 else f"{m['target'] - m['score2']} to go",
+        "l1a": line1(1), "l1b": line2(1),
+        "l2a": line1(2), "l2b": line2(2),
         "lead": abs(diff),
         "leader": names[1] if diff > 0 else names[2] if diff < 0 else "",
         "winner": names[m["winner"]] if m["winner"] else "",
         "match_skunk": m["match_skunk"] or "",
         "games": m["games_played"],
         "streak": streak,
+        "skunks": m["skunks1"] + m["skunks2"],
+        "doubles": m["doubles1"] + m["doubles2"],
+        "margin": "" if st["margin"] is None else round(st["margin"]),
         "recent": recent,
         "updated": short_date(date.today().isoformat()),
+        **boardgeo.peg_positions(m["target"], m["pegs1"], m["pegs2"]),
     }
     while len(json.dumps(payload)) > 4500 and payload["recent"]:
         payload["recent"].pop()

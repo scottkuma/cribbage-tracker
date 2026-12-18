@@ -18,6 +18,10 @@ The concept of "A Cribbage Game of Cribbage Games" comes from **Bill Williams**.
   | 31  | 23 | 16 |
 - Run as many matches as you like. Each one has its own page with the board, a game-entry form and a scrolling history.
 - On phones the board is hidden and the page shows the numeric scores.
+- Stats for each player follow tournament scorecards (American Cribbage Congress): **spread** is 121 minus the
+  loser's score, plus for the winner and minus for the loser, totaled over the match. Alongside it: average winning
+  margin, best winning run, and the match's average margin of victory. These use games where a loser's score
+  was entered, and show once there are at least 3 of them.
 - Optional: lock a match with a **4-digit PIN** so only people who know it can record or change games.
 - Optional: show the current match on a [TRMNL](https://trmnl.com) e-ink display.
 - The 121 board is one continuous track of 120 holes per player: start → around the far end → back → around the near end → finish. 61 and 31 matches get a single straight track from START to FINISH. Each player has their own lane, and pegs leapfrog just like on a real board.
@@ -170,7 +174,7 @@ more than one every `TRMNL_MIN_INTERVAL` seconds. The default of 300 fits the st
 With TRMNL+ (30 per hour) you can set it to 120. Hover over the TRMNL button to see when the last push
 happened or why one failed.
 
-The screen draws the board to match the match length: three rows of 40 for 121, two rows of 30 for 61, one row of 30 for 31. If you pasted the markup into TRMNL before match lengths existed, paste `full.liquid` again.
+The screen mirrors the match page: the same board shape as the website (the spiral for 121, a straight track for 61 and 31), with red's lane and score card shaded by a pixel dither and blue's left white; the two score cards with their stats; and an outlined history box with the latest games (4 under the spiral board, up to 10 under a straight one). **After updating the app, paste `full.liquid` (and `half_horizontal.liquid`, if you use it) into TRMNL again** — the old markup won't understand the new data.
 
 **Preview:** `http://<server>:8121/trmnl/preview` renders both layouts with your live data. The preview is
 approximate: on the device, TRMNL's own fonts and framework CSS are used.
