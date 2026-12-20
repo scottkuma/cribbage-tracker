@@ -39,7 +39,8 @@ CREATE TABLE IF NOT EXISTS matches (
     player1     TEXT NOT NULL,
     player2     TEXT NOT NULL,
     created_at  TEXT NOT NULL,
-    target      INTEGER NOT NULL DEFAULT 121 CHECK (target IN (31, 61, 121))
+    target      INTEGER NOT NULL DEFAULT 121 CHECK (target IN (31, 61, 121)),
+    pin_hash    TEXT    -- salted PBKDF2 hash of the match PIN, NULL if unlocked
 );
 CREATE TABLE IF NOT EXISTS games (
     id           INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -79,7 +80,9 @@ def init_db():
         migrate(conn)
         conn.executescript(SCHEMA)
         conn.commit()
-        sync_pins(conn)   # make sure pins.csv exists and lists every match
+        # Pick up pins.csv (hashing any PINs typed into it, including the plain-text
+        # PINs older versions kept there) and make sure it lists every match.
+        pin_store.reconcile(conn)
     finally:
         conn.close()
 
@@ -90,6 +93,8 @@ def migrate(conn):
     if cols and "target" not in cols:   # match length added later; old matches were to 121
         conn.execute("ALTER TABLE matches ADD COLUMN target INTEGER NOT NULL DEFAULT 121"
                      " CHECK (target IN (31, 61, 121))")
+    if cols and "pin_hash" not in cols:  # PINs used to live only in pins.csv, in plain text
+        conn.execute("ALTER TABLE matches ADD COLUMN pin_hash TEXT")
     # Older databases only allowed skunk 0/1; widen to 0/1/2 (double skunk).
     row = conn.execute(
         "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'games'"
@@ -163,13 +168,20 @@ pin_store = pins.PinStore(PINS_PATH)
 
 
 def sync_pins(conn, changes=None):
-    rows = conn.execute("SELECT id, name, player1, player2 FROM matches").fetchall()
-    pin_store.sync(rows, changes)
+    """Apply PIN changes ({match_id: pin or None}) and rewrite pins.csv."""
+    pin_store.apply(conn, changes)
+
+
+@app.before_request
+def pick_up_pin_edits():
+    """Apply any edits the admin made to pins.csv before handling an API call."""
+    if request.path.startswith("/api/"):
+        pin_store.reconcile(db())
 
 
 def require_pin(match_id):
     """Abort with 403 unless the request carries this match's PIN (if it has one)."""
-    if not pin_store.check(match_id, request.headers.get("X-Match-PIN")):
+    if not pin_store.check(db(), match_id, request.headers.get("X-Match-PIN")):
         resp = jsonify({"error": "This match is locked. Enter its PIN.", "pin_required": True})
         resp.status_code = 403
         abort(resp)
@@ -299,7 +311,7 @@ def load_match(match_id):
     games = db().execute(
         "SELECT * FROM games WHERE match_id = ? ORDER BY id", (match_id,)
     ).fetchall()
-    return summarize(match, games, locked=pin_store.get(match_id) is not None)
+    return summarize(match, games, locked=bool(match["pin_hash"]))
 
 
 # ---------------------------------------------------------------- TRMNL
@@ -479,10 +491,9 @@ def list_matches():
     by_match = {}
     for gm in games:
         by_match.setdefault(gm["match_id"], []).append(gm)
-    locked = pin_store.read()
     result = []
     for m in rows:
-        s = summarize(m, by_match.get(m["id"], []), locked=m["id"] in locked)
+        s = summarize(m, by_match.get(m["id"], []), locked=bool(m["pin_hash"]))
         s.pop("games")
         result.append(s)
     return jsonify(result)
@@ -615,7 +626,7 @@ def unlock_match(match_id):
     """Check a PIN without changing anything. Body: {"pin": "1234"}."""
     get_match_row(match_id)
     data = request.get_json(silent=True) or {}
-    if not pin_store.check(match_id, data.get("pin")):
+    if not pin_store.check(db(), match_id, data.get("pin")):
         bad_request("That PIN isn't right", 403)
     return {"ok": True}
 

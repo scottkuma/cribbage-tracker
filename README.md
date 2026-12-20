@@ -135,23 +135,37 @@ Once entered, the PIN is remembered for that browser tab. Tick "Remember on this
 on that browser. The "🔓 Unlocked" button locks it again. You can set, change or remove a PIN later
 under **Edit match**; this needs the current PIN.
 
-**Lost a PIN?** PINs are kept in a plain CSV file next to the database, on Unraid
-`/mnt/user/appdata/cribbage/pins.csv`:
+**How PINs are stored.** The app never keeps the PIN itself. The database holds a salted, slow
+(PBKDF2) hash of it, and the PIN people type is checked against that hash.
+
+**Lost a PIN, or need to unlock a match?** The file `pins.csv` next to the database (on Unraid
+`/mnt/user/appdata/cribbage/pins.csv`) is the admin's switch. It lists every match, and the `pin`
+column shows `locked` or is blank. It never shows the PIN:
 
 ```
 match_id,pin,player1,player2,match_name
 1,,Scott,Dana,Kitchen Table Series
-4,0427,Ann,Bob,Ann vs. Bob
+4,locked,Ann,Bob,Ann vs. Bob
 ```
 
-Every match has a row; a blank `pin` means it isn't locked. Open the file to look up a PIN, or edit
-the `pin` column to change, add or remove one (blank it). Changes apply on the next click, with no
-restart. If a spreadsheet turns `0427` into `427`, the app reads it as `0427`. A value that
-isn't 4 digits is ignored (the match is treated as unlocked) and logged. Only the PIN column is
-read back. The names are rewritten from the database whenever a match is created, renamed or deleted.
+Edit the `pin` column, and the change applies on the next click, with no restart:
 
-This is a guard against accidental or casual changes, not real security. PINs are stored in plain
-text, and the app doesn't limit how many PINs someone can try.
+- **Unlock a match:** clear the `locked` cell.
+- **Reset a forgotten PIN, or lock an open match:** type a new 4-digit PIN in the cell. The app
+  hashes it into the database and changes the cell back to `locked`. If a spreadsheet turns `0427`
+  into `427`, the app reads it as `0427`.
+
+A lost PIN can't be looked up, only reset. Anything else in the cell is ignored and logged, and the
+cell is put back to match the database. Deleting a row or the whole file changes nothing; the app
+writes it again. The names are only there so you can tell the rows apart.
+
+**Upgrading from an older version:** older versions kept PINs in plain text in this file. On the
+first start of the new version, those PINs are hashed into the database and replaced with `locked`,
+so nobody has to enter them again.
+
+This is a guard against accidental or casual changes, not real security. A 4-digit PIN has only
+10,000 possibilities, so someone with a copy of the database and a script could find it. The app
+doesn't limit how many PINs someone can try.
 
 ## TRMNL e-ink display
 
