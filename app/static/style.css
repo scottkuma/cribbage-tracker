@@ -268,3 +268,19 @@ dialog .actions { display: flex; justify-content: space-between; gap: 10px; marg
 .c { display: inline-block; min-width: 38px; margin-right: 4px; padding: 3px 6px; text-align: center;
      border: 1px solid #d8c8ac; border-radius: 6px; background: #fff; font-weight: 700; color: #1d1a17; }
 .c.r { color: #b3261e; }
+
+/* ---------- new match panel ---------- */
+.new-panel > summary { list-style: none; cursor: pointer; }
+.new-panel > summary::-webkit-details-marker { display: none; }
+.new-panel:not([open]) { padding: 0; background: none; box-shadow: none; }
+.new-panel:not([open]) .when-open, .new-panel[open] .when-closed { display: none; }
+.new-panel .when-closed { display: inline-block; background: var(--accent); color: #fff; font-size: 15px; padding: 10px 18px; }
+.new-panel .when-closed:hover { background: #8d5723; }
+.new-panel > summary:focus-visible .when-closed { outline: 3px solid #f6efe1; outline-offset: 2px; }
+.new-panel .when-open { display: flex; align-items: flex-start; gap: 12px; }
+.new-panel .when-open h2 { flex: 1; }
+.new-panel .close { font-size: 24px; line-height: 1; color: var(--muted); padding: 0 4px; }
+.new-panel .close:hover { color: var(--ink); }
+@media (max-width: 700px) {
+  .new-panel .when-open h2 { flex-direction: column; align-items: flex-start; gap: 4px; }
+}

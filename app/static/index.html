@@ -16,8 +16,12 @@
   </header>
 
   <main>
-    <section class="panel">
-      <h2>Start a new match <span class="sub">Name and PIN are optional · a PIN locks scoring to people who know it</span></h2>
+    <!-- Collapsed to a "+ New match" button while any match is in progress; open otherwise. -->
+    <details class="panel new-panel" id="new-panel">
+      <summary>
+        <span class="when-closed btn small">+ New match</span>
+        <span class="when-open"><h2>Start a new match <span class="sub">Name and PIN are optional · a PIN locks scoring to people who know it</span></h2><span class="close" aria-label="Hide">×</span></span>
+      </summary>
       <form id="new-match" class="new-match" autocomplete="off">
         <div class="field"><label for="p1">Player 1 (red pegs)</label><input id="p1" type="text" maxlength="60" required></div>
         <div class="field"><label for="p2">Player 2 (blue pegs)</label><input id="p2" type="text" maxlength="60" required></div>
@@ -32,7 +36,7 @@
         <button class="btn peg-it" type="submit">Create match</button>
       </form>
       <div class="error" id="new-error"></div>
-    </section>
+    </details>
 
     <section class="panel">
       <h2>Matches <span class="sub" id="match-count"></span></h2>
@@ -64,6 +68,10 @@
         matches.length ? `${matches.length} total` : "";
       list.replaceChildren(...(matches.length ? matches.map(card)
         : [h("div", { class: "empty" }, "No matches yet. Start one above.")]));
+      const ongoing = matches.some((m) => !matchStatus(m).done);
+      const panel = document.getElementById("new-panel");
+      panel.open = !ongoing;
+      if (!ongoing && window.matchMedia("(min-width: 700px)").matches) document.getElementById("p1").focus();
     }
 
     document.getElementById("new-match").addEventListener("submit", async (e) => {
